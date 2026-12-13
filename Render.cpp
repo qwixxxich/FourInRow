@@ -78,3 +78,51 @@ void PrintBoard(const Board& board, const bool useColor) {
     }
     std::cout << green << "+---------------+" << reset << '\n';
 }
+
+void PrintMainMenu(const Game& game, const bool useColor) {
+    const char* colorState = useColor ? "вкл" : "выкл";
+    const char* red = GetRedCode(useColor);
+    const char* yellow = GetYellowCode(useColor);
+    const char* green = GetGreenCode(useColor);
+    const char* cyan = GetCyanCode(useColor);
+    const char* reset = GetResetCode(useColor);
+    std::cout << green << "=== ЧЕТЫРЕ В РЯД ===" << reset << '\n';
+    std::cout << "Игроки: " << red << game.GetPlayerName(Cell::PlayerOne)
+              << " (X)" << reset << " и " << yellow
+              << game.GetPlayerName(Cell::PlayerTwo) << " (O)" << reset
+              << '\n';
+    std::cout << cyan << "1. Ввести имена игроков" << reset << '\n';
+    std::cout << cyan << "2. Начать игру" << reset << '\n';
+    std::cout << cyan << "3. Загрузить сохранённую игру" << reset << '\n';
+    std::cout << cyan << "4. Таблица рекордов" << reset << '\n';
+    std::cout << cyan << "5. Цвет: " << colorState << reset << '\n';
+    std::cout << cyan << "0. Выход" << reset << '\n';
+}
+
+void PrintPrompt(const Game& game, const bool useColor) {
+    const Cell player = game.GetCurrentPlayer();
+    const int32_t moveNumber = game.GetBoard().GetDiscCount() + 1;
+    const char* reset = GetResetCode(useColor);
+    std::cout << "Ход " << moveNumber << ". " << GetPlayerCode(player, useColor)
+              << game.GetPlayerName(player) << " (" << GetCellSymbol(player)
+              << ")" << reset << ", ваш ход.\n";
+    std::cout << GetCyanCode(useColor)
+              << "Столбец 1-7 | m — в главное меню | s — сохранить | "
+              << "q — выйти из игры:" << reset << ' ';
+}
+
+void PrintResult(const Game& game, const MoveResult result,
+                 const bool useColor) {
+    const char* reset = GetResetCode(useColor);
+    if (result == MoveResult::Drawn) {
+        std::cout << GetCyanCode(useColor) << "Ничья: поле заполнено." << reset
+                  << '\n';
+        return;
+    }
+    // после победы current остался у победителя
+    const Cell winner = game.GetCurrentPlayer();
+    std::cout << GetGreenCode(useColor) << "Победа: "
+              << game.GetPlayerName(winner) << " (" << GetCellSymbol(winner)
+              << ") на ходу " << game.GetBoard().GetDiscCount() << "!" << reset
+              << '\n';
+}
