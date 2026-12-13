@@ -1,12 +1,15 @@
 /*
  * вывод на экран
  *
- * выбор цветов и символов, печать одной ячейки и сообщения об ошибке
+ * реализация печати цвета, поля, главного меню, приглашения и итога партии
  */
 
 #include <cstdint>
 #include <iostream>
 #include "Render.h"
+
+constexpr int32_t menuGarlandGroups = 3;   // групп огоньков в гирлянде меню
+constexpr int32_t boardGarlandGroups = 2;  // групп огоньков в гирлянде поля
 
 const char* GetRedCode(const bool useColor) {
     return useColor ? "\x1b[31m" : "";
@@ -61,11 +64,28 @@ void PrintCell(const Cell cell, const bool useColor) {
               << GetResetCode(useColor);
 }
 
+void PrintGarland(const int32_t groupCount, const bool useColor) {
+    // без цвета гирлянда не печатается, текст игры остается как в описании
+    if (!useColor) {
+        return;
+    }
+    const char* reset = GetResetCode(useColor);
+    // в группе четыре огонька: красный, желтый, зеленый и голубой
+    for (int32_t group = 0; group < groupCount; ++group) {
+        std::cout << ' ' << GetRedCode(useColor) << '*' << reset
+                  << ' ' << GetYellowCode(useColor) << 'o' << reset
+                  << ' ' << GetGreenCode(useColor) << '*' << reset
+                  << ' ' << GetCyanCode(useColor) << 'o' << reset;
+    }
+    std::cout << '\n';
+}
+
 void PrintBoard(const Board& board, const bool useColor) {
     const char* green = GetGreenCode(useColor);
     const char* cyan = GetCyanCode(useColor);
     const char* reset = GetResetCode(useColor);
     std::cout << '\n';
+    PrintGarland(boardGarlandGroups, useColor);
     std::cout << cyan << "  1 2 3 4 5 6 7" << reset << '\n';
     // верхний ряд печатается первым, поэтому ряды идут сверху вниз
     for (int32_t step = 0; step < boardRows; ++step) {
@@ -86,6 +106,7 @@ void PrintMainMenu(const Game& game, const bool useColor) {
     const char* green = GetGreenCode(useColor);
     const char* cyan = GetCyanCode(useColor);
     const char* reset = GetResetCode(useColor);
+    PrintGarland(menuGarlandGroups, useColor);
     std::cout << green << "=== ЧЕТЫРЕ В РЯД ===" << reset << '\n';
     std::cout << "Игроки: " << red << game.GetPlayerName(Cell::PlayerOne)
               << " (X)" << reset << " и " << yellow
@@ -97,6 +118,7 @@ void PrintMainMenu(const Game& game, const bool useColor) {
     std::cout << cyan << "4. Таблица рекордов" << reset << '\n';
     std::cout << cyan << "5. Цвет: " << colorState << reset << '\n';
     std::cout << cyan << "0. Выход" << reset << '\n';
+    PrintGarland(menuGarlandGroups, useColor);
 }
 
 void PrintPrompt(const Game& game, const bool useColor) {
