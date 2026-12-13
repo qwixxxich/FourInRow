@@ -98,3 +98,31 @@ void PrintMainMenu(const Game& game, const bool useColor) {
     std::cout << cyan << "5. Цвет: " << colorState << reset << '\n';
     std::cout << cyan << "0. Выход" << reset << '\n';
 }
+
+void PrintPrompt(const Game& game, const bool useColor) {
+    const Cell player = game.GetCurrentPlayer();
+    const int32_t moveNumber = game.GetBoard().GetDiscCount() + 1;
+    const char* reset = GetResetCode(useColor);
+    std::cout << "Ход " << moveNumber << ". " << GetPlayerCode(player, useColor)
+              << game.GetPlayerName(player) << " (" << GetCellSymbol(player)
+              << ")" << reset << ", ваш ход.\n";
+    std::cout << GetCyanCode(useColor)
+              << "Столбец 1-7 | m — в главное меню | s — сохранить | "
+              << "q — выйти из игры:" << reset << ' ';
+}
+
+void PrintResult(const Game& game, const MoveResult result,
+                 const bool useColor) {
+    const char* reset = GetResetCode(useColor);
+    if (result == MoveResult::Drawn) {
+        std::cout << GetCyanCode(useColor) << "Ничья: поле заполнено." << reset
+                  << '\n';
+        return;
+    }
+    // после победы current остался у победителя
+    const Cell winner = game.GetCurrentPlayer();
+    std::cout << GetGreenCode(useColor) << "Победа: "
+              << game.GetPlayerName(winner) << " (" << GetCellSymbol(winner)
+              << ") на ходу " << game.GetBoard().GetDiscCount() << "!" << reset
+              << '\n';
+}
