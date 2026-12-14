@@ -115,7 +115,7 @@ MenuItem ParseMenuChoice(const char* text) {
         return MenuItem::Scores;
     }
     if (text[0] == '5') {
-        return MenuItem::Color;
+        return MenuItem::Colors;
     }
     if (text[0] == '0' || IsCommand(text, 'q', 'Q')) {
         return MenuItem::Exit;
@@ -146,12 +146,32 @@ MenuItem ReadMenuChoice(const bool useColor) {
     return choice;
 }
 
-MoveKind ReadMove(const Game& game, const bool useColor, int32_t& outColumn) {
+int32_t ReadSubmenuChoice(const int32_t lastOption, const bool useColor) {
+    char line[2] = {};
+    while (true) {
+        std::cout << "Выбор: ";
+        const ReadStatus status = ReadLine(line, sizeof(line));
+        if (IsInputEnded(status) || IsCommand(line, 'q', 'Q')) {
+            return -1;
+        }
+        if (IsCommand(line, 'm', 'M')) {
+            return 0;
+        }
+        const int32_t choice = line[0] - '0';
+        if (status == ReadStatus::Ok && choice >= 0 && choice <= lastOption) {
+            return choice;
+        }
+        PrintError("Нет такого пункта меню.", useColor);
+    }
+}
+
+MoveKind ReadMove(const Game& game, const PlayerColors& colors,
+                  int32_t& outColumn) {
     char line[lineCapacity] = {};
     MoveKind kind = MoveKind::Empty;
     bool chosen = false;
     while (!chosen) {
-        PrintPrompt(game, useColor);
+        PrintPrompt(game, colors);
         const ReadStatus status = ReadLine(line, lineCapacity);
         if (IsInputEnded(status)) {
             kind = MoveKind::Quit;
@@ -161,12 +181,21 @@ MoveKind ReadMove(const Game& game, const bool useColor, int32_t& outColumn) {
             kind = ParseMove(line, outColumn);
         }
         if (kind == MoveKind::Invalid) {
-            PrintError("Введите цифру от 1 до 7, либо m, s или q.", useColor);
+            PrintError("Введите цифру от 1 до 7, либо m, s или q.",
+                       colors.HasColor());
         }
         // пустая строка и неверный ввод повторяют запрос
         chosen = kind != MoveKind::Empty && kind != MoveKind::Invalid;
     }
     return kind;
+}
+
+void ReadPause(const bool useColor) {
+    char line[lineCapacity] = {};
+    std::cout << GetCyanCode(useColor)
+              << "Нажмите Enter, чтобы вернуться в меню:"
+              << GetResetCode(useColor) << ' ';
+    ReadLine(line, lineCapacity);
 }
 
 InputStatus ReadName(const int32_t playerNumber, const char* currentName,
