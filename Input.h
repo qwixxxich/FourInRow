@@ -11,8 +11,9 @@
 #include <cstdint>
 #include <string>
 
-// класс другого модуля, здесь он нужен только по ссылке
+// типы других модулей, здесь они нужны только по ссылке
 class Game;
+struct PlayerColors;
 
 // итог чтения строки: строка прочитана, строка слишком длинная, ввод кончился,
 // сбой потока
@@ -22,9 +23,9 @@ enum class ReadStatus { Ok, TooLong, End, Error };
 enum class MoveKind { Empty, Invalid, Column, Menu, Save, Quit };
 
 // что ввел игрок в главном меню
-enum class MenuItem { Empty, Invalid, Names, Play, Load, Scores, Color, Exit };
+enum class MenuItem { Empty, Invalid, Names, Play, Load, Scores, Colors, Exit };
 
-// чем закончился ввод имени или имен
+// чем закончился диалог
 enum class InputStatus { Done, Back, Quit };
 
 // возвращает номер первого символа строки, который не пробел и не табуляция
@@ -60,9 +61,17 @@ MenuItem ParseMenuChoice(const char* text);
 // читает пункт главного меню, пока он не станет верным, конец ввода дает Exit
 MenuItem ReadMenuChoice(const bool useColor);
 
+// читает пункт от 0 до lastOption (до 9), m дает 0, q и конец ввода дают -1
+int32_t ReadSubmenuChoice(const int32_t lastOption, const bool useColor);
+
 // читает ход или команду во время партии, пока она не станет верной
 // конец ввода дает Quit
-MoveKind ReadMove(const Game& game, const bool useColor, int32_t& outColumn);
+MoveKind ReadMove(const Game& game, const PlayerColors& colors,
+                  int32_t& outColumn);
+
+// ждет нажатия Enter, чтобы итог партии, таблица или сообщение не пропали при
+// очистке экрана, введенный текст не важен, конец ввода тоже снимает паузу
+void ReadPause(const bool useColor);
 
 // читает одно имя, otherName это имя другого игрока или nullptr
 // при Done имя записано в outName, при Back игрок ввел m, при Quit выход
